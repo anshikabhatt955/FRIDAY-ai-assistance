@@ -1,28 +1,65 @@
 import asyncio
-import edge_tts
-import pygame
 import os
+import tempfile
 
-pygame.mixer.init()
+import edge_tts
 
-VOICE = "en-IN-NeerjaNeural"      # English Female Voice
+DEFAULT_VOICE = os.getenv("FRIDAY_VOICE", "en-IN-NeerjaNeural")
+_mixer_ready = None
 
-async def speak_async(text):
-    communicate = edge_tts.Communicate(text, VOICE)
-    await communicate.save("voice.mp3")
 
-    pygame.mixer.music.load("voice.mp3")
-    pygame.mixer.music.play()
+def _init_mixer():
+    """Lazily initialize pygame mixer so import never crashes without audio."""
+    global _mixer_ready
+    if _mixer_ready is not None:
+        return _mixer_ready
 
-    while pygame.mixer.music.get_busy():
-        await asyncio.sleep(0.1)
+    try:
+        os.environ.setdefault("PYGAME_HIDE_SUPPORT_PROMPT", "1")
+        import pygame
 
-    pygame.mixer.music.unload()
+        pygame.mixer.init()
+        _mixer_ready = True
+    except Exception as exc:
+        print(f"[Audio unavailable, using text output only: {exc}]")
+        _mixer_ready = False
 
-    if os.path.exists("voice.mp3"):
-        os.remove("voice.mp3")
+    return _mixer_ready
 
-def speak(text):
-    print("Friday:", text)
-    asyncio.run(speak_async(text))
-    
+
+async def _speak_async(text, voice=DEFAULT_VOICE):
+    import pygame
+
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".mp3", delete=False) as tmp_file:
+            tmp_path = tmp_file.name
+
+        communicate = edge_tts.Communicate(text, voice)
+        await communicate.save(tmp_path)
+
+        pygame.mixer.music.load(tmp_path)
+        pygame.mixer.music.play()
+
+        while pygame.mixer.music.get_busy():
+            await asyncio.sleep(0.1)
+
+        pygame.mixer.music.unload()
+    finally:
+        if tmp_path and os.path.exists(tmp_path):
+            try:
+                os.remove(tmp_path)
+            except OSError:
+                pass
+
+
+def speak(text, voice_enabled=True):
+    """Print Friday's reply and optionally speak it aloud."""
+    print(f"Friday: {text}")
+    if not voice_enabled or not _init_mixer():
+        return
+
+    try:
+        asyncio.run(_speak_async(text))
+    except Exception as exc:
+        print(f"[TTS error: {exc}]")
