@@ -9,6 +9,7 @@ Friday AI Assistant is a Python-based desktop voice assistant that recognizes vo
 - 🌐 Opens 30+ popular websites (GitHub, YouTube, Gmail, Spotify, ChatGPT, LeetCode, etc.)
 - 💻 Launches Windows desktop apps (Notepad, Calculator, Paint, Command Prompt, File Explorer)
 - 🕒 Tells the current time and date
+- 🧠 Optional **Gemini LLM** integration to answer open-ended questions
 - 🛡️ Safe word-boundary matching so words like *"this"* don't accidentally trigger *"hi"*
 
 ## 🛠️ Tech Stack
@@ -16,6 +17,7 @@ Friday AI Assistant is a Python-based desktop voice assistant that recognizes vo
 - **SpeechRecognition** + **PyAudio** (voice input via Google Speech Recognition)
 - **edge-tts** (Microsoft Edge neural TTS)
 - **pygame** (audio playback)
+- **google-genai** (optional Gemini AI responses)
 
 ## ⚙️ Setup
 
@@ -44,11 +46,21 @@ python main.py --text
 python main.py --text --mute
 ```
 
-### Optional Environment Variables
+### Optional Environment Variables (`.env`)
+Copy `.env.example` to `.env` to enable AI replies or customize settings:
+
+```bash
+cp .env.example .env
+```
+
 | Variable | Default | Description |
 | --- | --- | --- |
+| `GEMINI_API_KEY` | *(unset)* | API key from Google AI Studio to let Friday answer general questions |
+| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model to use |
 | `FRIDAY_USER` | `Anshi` | Name Friday uses to greet you |
 | `FRIDAY_VOICE` | `en-IN-NeerjaNeural` | `edge-tts` voice name |
+
+> **Security:** `.env` is already in `.gitignore`, so your API key will never be committed to GitHub.
 
 ## 🗣️ Example Commands
 - *"Hello"* / *"How are you?"* / *"What is your name?"*
@@ -63,11 +75,12 @@ python main.py --text --mute
 ## 📂 Project Structure
 - `main.py` — command loop, input handling, and actions
 - `voice.py` — neural text-to-speech playback with safe temp-file cleanup
+- `ai_brain.py` — optional Gemini LLM chat integration
+- `.env.example` — template for API key and assistant settings
 - `requirements.txt` — Python dependencies
-- `.gitignore` — ignores cache, virtualenvs, and temporary files
+- `.gitignore` — ignores cache, virtualenvs, `.env`, and temporary files
 
 ## 🚀 Future Improvements
-- AI chatbot (LLM) integration for open-ended questions
 - Weather & news updates
 - Local file search
 - Reminder system
