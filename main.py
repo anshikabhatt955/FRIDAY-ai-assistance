@@ -198,7 +198,7 @@ def handle_query(query, recognizer=None, text_mode=False, voice_enabled=True):
         elif is_ai_configured():
             say("I couldn't get an AI reply right now. Please try again.")
         else:
-            say("Sorry, I don't know that command yet. Add GEMINI_API_KEY in .env to enable AI answers.")
+            say("Sorry, I don't know that command yet. Add an AI API key in .env to enable smart answers.")
 
     return True
 
@@ -237,7 +237,7 @@ def main():
 
     speak(f"Hello {USER_NAME}. I am Friday. How can I help you?", voice_enabled=voice_enabled)
     if not is_ai_configured():
-        print("[Tip: Set GEMINI_API_KEY in .env to let Friday answer general questions with AI.]")
+        print("[Tip: Set GEMINI_API_KEY, OPENAI_API_KEY, or GROQ_API_KEY in .env for AI answers.]")
 
     try:
         while True:

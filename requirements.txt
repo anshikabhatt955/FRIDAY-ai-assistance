@@ -3,4 +3,5 @@ edge-tts>=6.1.0
 pygame>=2.5.0
 PyAudio>=0.2.14
 google-genai>=1.0.0
+openai>=1.0.0
 python-dotenv>=1.0.0

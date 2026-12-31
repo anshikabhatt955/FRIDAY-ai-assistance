@@ -9,7 +9,7 @@ Friday AI Assistant is a Python-based desktop voice assistant that recognizes vo
 - 🌐 Opens 30+ popular websites (GitHub, YouTube, Gmail, Spotify, ChatGPT, LeetCode, etc.)
 - 💻 Launches Windows desktop apps (Notepad, Calculator, Paint, Command Prompt, File Explorer)
 - 🕒 Tells the current time and date
-- 🧠 Optional **Gemini LLM** integration to answer open-ended questions
+- 🧠 Optional **LLM integration** (**Gemini**, **OpenAI / ChatGPT**, or **Groq / Llama**) for open-ended questions
 - 🛡️ Safe word-boundary matching so words like *"this"* don't accidentally trigger *"hi"*
 
 ## 🛠️ Tech Stack
@@ -17,7 +17,7 @@ Friday AI Assistant is a Python-based desktop voice assistant that recognizes vo
 - **SpeechRecognition** + **PyAudio** (voice input via Google Speech Recognition)
 - **edge-tts** (Microsoft Edge neural TTS)
 - **pygame** (audio playback)
-- **google-genai** (optional Gemini AI responses)
+- **google-genai** / **openai** (optional Gemini, OpenAI, or Groq AI responses)
 
 ## ⚙️ Setup
 
@@ -55,10 +55,14 @@ cp .env.example .env
 
 | Variable | Default | Description |
 | --- | --- | --- |
-| `GEMINI_API_KEY` | *(unset)* | API key from Google AI Studio to let Friday answer general questions |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Gemini model to use |
+| `GEMINI_API_KEY` | *(unset)* | API key from Google AI Studio (Gemini) |
+| `OPENAI_API_KEY` | *(unset)* | API key from OpenAI (ChatGPT) |
+| `GROQ_API_KEY` | *(unset)* | API key from Groq (Llama models) |
+| `LLM_PROVIDER` | *(auto-detect)* | Optional: `gemini`, `openai`, or `groq` |
 | `FRIDAY_USER` | `Anshi` | Name Friday uses to greet you |
 | `FRIDAY_VOICE` | `en-IN-NeerjaNeural` | `edge-tts` voice name |
+
+You only need **one** API key—Friday automatically detects whichever key is set.
 
 > **Security:** `.env` is already in `.gitignore`, so your API key will never be committed to GitHub.
 
@@ -75,7 +79,7 @@ cp .env.example .env
 ## 📂 Project Structure
 - `main.py` — command loop, input handling, and actions
 - `voice.py` — neural text-to-speech playback with safe temp-file cleanup
-- `ai_brain.py` — optional Gemini LLM chat integration
+- `ai_brain.py` — optional Gemini, OpenAI, and Groq LLM integration
 - `.env.example` — template for API key and assistant settings
 - `requirements.txt` — Python dependencies
 - `.gitignore` — ignores cache, virtualenvs, `.env`, and temporary files
